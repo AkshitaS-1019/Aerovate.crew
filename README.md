@@ -34,5 +34,5 @@ An interactive dress-up and loadout customization game inspired by *Aerovate* (r
 - Flight readiness scores and launch animations are simplified front-end simulations rather than real orbital or aerodynamic physics.
 - Progress and custom loadouts are not saved to a backend database or persisted across reloads.
 
-## Credits & AI Assistance
+## Credits 
 - Built with HTML5, CSS3, and vanilla JavaScript. Artificial Intelligence tools were used for initial code scaffolding and debugging, with all customization options, layout structure, and testing verified individually.
