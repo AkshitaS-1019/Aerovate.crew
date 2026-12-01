@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aerovate — Rocket &amp; Astronaut Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #090d16;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    h1 { color: #fb923c; font-size: 1.65rem; margin-bottom: 4px; }
+    .sub { color: #94a3b8; font-size: 0.9rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 780px) {
+      .grid { grid-template-columns: 1.05fr 1fr; }
+    }
+
+    .panel {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .stage {
+      background: radial-gradient(circle at top, #1e293b 0%, #060913 75%);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 18px;
+      min-height: 330px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .character-slot, .rocket-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.35s ease;
+    }
+    .stage.launched .rocket-slot {
+      transform: translateY(-120px);
+    }
+    .slot-label {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+    }
+
+    /* Astronaut parts */
+    .astro-pack {
+      width: 14px;
+      height: 44px;
+      border-radius: 6px 0 0 6px;
+      position: relative;
+      top: 56px;
+      left: -26px;
+      margin-bottom: -44px;
+    }
+    .helmet {
+      width: 58px;
+      height: 54px;
+      border-radius: 26px 26px 20px 20px;
+      border: 3px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+    .visor {
+      width: 38px;
+      height: 22px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+    }
+    .suit-torso {
+      width: 54px;
+      height: 52px;
+      border-radius: 12px;
+      margin-top: -4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .legs {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .leg {
+      width: 18px;
+      height: 28px;
+      border-radius: 0 0 8px 8px;
+    }
+
+    /* Rocket parts */
+    .nose-cone {
+      width: 0;
+      height: 0;
+      border-left: 34px solid transparent;
+      border-right: 34px solid transparent;
+      border-bottom: 44px solid #f97316;
+    }
+    .hull-row {
+      display: flex;
+      align-items: center;
+    }
+    .fin {
+      width: 16px;
+      height: 42px;
+      border-radius: 4px;
+    }
+    .fin.left {
+      margin-right: -2px;
+      border-radius: 12px 0 0 4px;
+    }
+    .fin.right {
+      margin-left: -2px;
+      border-radius: 0 12px 4px 0;
+    }
+    .hull {
+      width: 56px;
+      height: 112px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+    .porthole {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 3px solid #e2e8f0;
+    }
+    .flame {
+      width: 24px;
+      height: 26px;
+      background: #facc15;
+      border-radius: 0 0 14px 14px;
+      margin-top: 2px;
+      opacity: 0.25;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .stage.launched .flame {
+      opacity: 1;
+      transform: scaleY(1.35);
+      background: #fb923c;
+    }
+
+    .status-box {
+      margin-top: 14px;
+      background: #1e293b;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+
+    .group { margin-bottom: 14px; }
+    .group-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #93c5fd;
+      margin-bottom: 7px;
+    }
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .opt-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .opt-btn.active {
+      background: #fb923c;
+      color: #090d16;
+      border-color: #fb923c;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .primary-btn {
+      flex: 1;
+      min-width: 140px;
+      background: #38bdf8;
+      color: #090d16;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .secondary-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Aerovate: Crew &amp; Rocket Studio</h1>
+      <p class="sub">Mix and match astronaut gear and rocket stages, then run a launch check</p>
+    </header>
+
+    <div class="grid">
+      <div class="panel">
+        <div class="stage" id="stage">
+          <div class="character-slot">
+            <div class="astro-pack" id="astroPack"></div>
+            <div class="helmet" id="helmet">
+              <div class="visor" id="visor"></div>
+            </div>
+            <div class="suit-torso" id="torso">AERO</div>
+            <div class="legs">
+              <div class="leg" id="legL"></div>
+              <div class="leg" id="legR"></div>
+            </div>
+            <div class="slot-label" id="astroLabel">Cadet Suit</div>
+          </div>
+
+          <div class="rocket-slot">
+            <div class="nose-cone" id="noseCone"></div>
+            <div class="hull-row">
+              <div class="fin left" id="finL"></div>
+              <div class="hull" id="hull">
+                <div class="porthole"></div>
+              </div>
+              <div class="fin right" id="finR"></div>
+            </div>
+            <div class="flame" id="flame"></div>
+            <div class="slot-label" id="rocketLabel">Vanguard Mk-I</div>
+          </div>
+        </div>
+
+        <div class="status-box" id="statusBox">
+          Build your crew and rocket on the right, then click <strong>Launch Check</strong>.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="group">
+          <div class="group-title">Astronaut Suit &amp; Visor</div>
+          <div class="options" id="suitOptions"></div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Jetpack / Thruster Pack</div>
+          <div class="options" id="packOptions"></div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Rocket Nose Cone</div>
+          <div class="options" id="noseOptions"></div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Rocket Hull &amp; Fins</div>
+          <div class="options" id="hullOptions"></div>
+        </div>
+
+        <div class="actions">
+          <button class="primary-btn" id="launchBtn" type="button">Launch Check</button>
+          <button class="secondary-btn" id="randomBtn" type="button">Randomize</button>
+          <button class="secondary-btn" id="resetBtn" type="button">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUITS = [
+      { id: "cadet", label: "Cadet White", suit: "#f1f5f9", visor: "#0ea5e9", note: "Standard workshop EVA suit." },
+      { id: "solar", label: "Solar Orange", suit: "#fb923c", visor: "#fde047", note: "High-visibility flight suit." },
+      { id: "orbit", label: "Deep Navy", suit: "#3b82f6", visor: "#a5f3fc", note: "High-altitude test suit." }
+    ];
+
+    const PACKS = [
+      { id: "none", label: "No Pack", color: "transparent" },
+      { id: "rcs", label: "RCS Thruster", color: "#94a3b8" },
+      { id: "booster", label: "Twin Pack", color: "#f59e0b" }
+    ];
+
+    const NOSES = [
+      { id: "pointed", label: "Aero Tip", color: "#f97316", weight: 1 },
+      { id: "blunt", label: "Heat Shield", color: "#ef4444", weight: 2 },
+      { id: "sleek", label: "Orbital Cone", color: "#38bdf8", weight: 1 }
+    ];
+
+    const HULLS = [
+      { id: "alloy", label: "Silver Alloy", hull: "#cbd5e1", fin: "#475569", thrust: 85 },
+      { id: "crimson", label: "Crimson Stage", hull: "#e11d48", fin: "#881337", thrust: 95 },
+      { id: "emerald", label: "Eco Propellant", hull: "#10b981", fin: "#065f46", thrust: 90 }
+    ];
+
+    const state = { suitIdx: 0, packIdx: 1, noseIdx: 0, hullIdx: 0 };
+
+    const stageEl = document.getElementById("stage");
+    const statusBox = document.getElementById("statusBox");
+
+    function renderButtons(containerId, items, activeIndex, onSelect) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      items.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn" + (idx === activeIndex ? " active" : "");
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          stageEl.classList.remove("launched");
+          onSelect(idx);
+          syncUI();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function syncUI() {
+      const suit = SUITS[state.suitIdx];
+      const pack = PACKS[state.packIdx];
+      const nose = NOSES[state.noseIdx];
+      const hull = HULLS[state.hullIdx];
+
+      document.getElementById("helmet").style.background = suit.suit;
+      document.getElementById("torso").style.background = suit.suit;
+      document.getElementById("legL").style.background = suit.suit;
+      document.getElementById("legR").style.background = suit.suit;
+      document.getElementById("visor").style.background = suit.visor;
+      document.getElementById("astroLabel").textContent = suit.label;
+
+      document.getElementById("astroPack").style.background = pack.color;
+
+      document.getElementById("noseCone").style.borderBottomColor = nose.color;
+      document.getElementById("hull").style.background = hull.hull;
+      document.getElementById("finL").style.background = hull.fin;
+      document.getElementById("finR").style.background = hull.fin;
+      document.getElementById("rocketLabel").textContent = `${hull.label} • ${nose.label}`;
+
+      renderButtons("suitOptions", SUITS, state.suitIdx, (i) => { state.suitIdx = i; });
+      renderButtons("packOptions", PACKS, state.packIdx, (i) => { state.packIdx = i; });
+      renderButtons("noseOptions", NOSES, state.noseIdx, (i) => { state.noseIdx = i; });
+      renderButtons("hullOptions", HULLS, state.hullIdx, (i) => { state.hullIdx = i; });
+    }
+
+    document.getElementById("launchBtn").addEventListener("click", () => {
+      const suit = SUITS[state.suitIdx];
+      const nose = NOSES[state.noseIdx];
+      const hull = HULLS[state.hullIdx];
+      const score = hull.thrust - nose.weight * 5;
+
+      stageEl.classList.add("launched");
+      statusBox.innerHTML =
+        `<strong>Flight Check Passed (${score}/100):</strong> ${suit.label} crew paired with ` +
+        `<strong>${hull.label}</strong> (${nose.label}). ${suit.note}`;
+    });
+
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      stageEl.classList.remove("launched");
+      state.suitIdx = Math.floor(Math.random() * SUITS.length);
+      state.packIdx = Math.floor(Math.random() * PACKS.length);
+      state.noseIdx = Math.floor(Math.random() * NOSES.length);
+      state.hullIdx = Math.floor(Math.random() * HULLS.length);
+      syncUI();
+      statusBox.textContent = "Randomized loadout ready—click Launch Check to test.";
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      stageEl.classList.remove("launched");
+      state.suitIdx = 0;
+      state.packIdx = 1;
+      state.noseIdx = 0;
+      state.hullIdx = 0;
+      syncUI();
+      statusBox.textContent = "Reset to default Aerovate configuration.";
+    });
+
+    syncUI();
+  </script>
+</body>
+</html>
